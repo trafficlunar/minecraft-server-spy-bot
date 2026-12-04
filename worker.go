@@ -8,6 +8,7 @@ import (
 	"minecraft-server-spy-bot/messages"
 	"minecraft-server-spy-bot/servers"
 	"net"
+	"os"
 	"strconv"
 	"time"
 
@@ -15,6 +16,17 @@ import (
 )
 
 func StartWorkers() {
+	pollingRate := 30
+	if value, ok := os.LookupEnv("POLLING_RATE"); ok {
+		rate, err := strconv.Atoi(value)
+		if err != nil {
+			slog.Error("invalid POLLING_RATE", slog.String("value", value), slog.Any("err", err))
+			return
+		}
+
+		pollingRate = rate
+	}
+
 	for {
 		for _, s := range servers.TrackedServers {
 			res, err := pollServer(s)
@@ -73,7 +85,8 @@ func StartWorkers() {
 
 			s.Cached = *res
 		}
-		time.Sleep(10 * time.Second)
+
+		time.Sleep(time.Duration(pollingRate) * time.Second)
 	}
 }
 

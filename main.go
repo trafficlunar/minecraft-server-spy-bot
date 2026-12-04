@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"minecraft-server-spy-bot/commands"
 	"minecraft-server-spy-bot/messages"
+	"minecraft-server-spy-bot/servers"
 	"os"
 	"os/signal"
 	"syscall"
@@ -29,6 +30,7 @@ func main() {
 	}
 
 	dg.AddHandler(commands.Handle)
+	servers.Load(dg)
 	messages.Session = dg
 
 	if err := dg.Open(); err != nil {
