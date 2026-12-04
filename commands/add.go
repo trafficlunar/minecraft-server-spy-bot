@@ -1,17 +1,21 @@
 package commands
 
-import "github.com/bwmarrin/discordgo"
+import (
+	"minecraft-server-spy-bot/servers"
+
+	"github.com/bwmarrin/discordgo"
+)
 
 func init() {
 	register(&Command{
 		Definition: &discordgo.ApplicationCommand{
-			Name:        "start",
-			Description: "Start spying on a Minecraft server (join, leave messages) and send to a channel",
+			Name:        "add",
+			Description: "Add a Minecraft server to track (join, leave messages) and send to a channel",
 			Options: []*discordgo.ApplicationCommandOption{
 				{
-					Name:        "ip",
+					Name:        "address",
 					Type:        discordgo.ApplicationCommandOptionString,
-					Description: "Minecraft server IP address (include port too)",
+					Description: "Minecraft server address",
 					Required:    true,
 				},
 				{
@@ -23,9 +27,12 @@ func init() {
 			},
 		},
 		Handler: func(s *discordgo.Session, i *discordgo.InteractionCreate) {
+			address := i.ApplicationCommandData().Options[0].StringValue()
+			channel := i.ApplicationCommandData().Options[1].ChannelValue(s)
+
 			s.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
 				Type: discordgo.InteractionResponseChannelMessageWithSource,
-				Data: &discordgo.InteractionResponseData{Content: "Hello, world!"},
+				Data: &discordgo.InteractionResponseData{Content: servers.Add(address, channel)},
 			})
 		},
 	})

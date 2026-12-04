@@ -35,11 +35,14 @@ func main() {
 	}
 	defer dg.Close()
 
+	// Register slash commands
 	_, err = dg.ApplicationCommandBulkOverwrite(dg.State.User.ID, os.Getenv("GUILD_ID"), commands.Definitions())
 	if err != nil {
 		slog.Error("error registering commands", slog.Any("err", err))
 		return
 	}
+
+	go StartWorkers()
 
 	slog.Info("Logged in as " + dg.State.User.Username)
 	sc := make(chan os.Signal, 1)
