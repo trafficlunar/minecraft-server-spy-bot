@@ -18,7 +18,7 @@ func main() {
 
 	err := godotenv.Load()
 	if err != nil {
-		slog.Warn("No .env file was found", slog.Any("err", err))
+		slog.Warn("no .env file was found", slog.Any("err", err))
 	}
 
 	dg, err := discordgo.New("Bot " + os.Getenv("TOKEN"))
@@ -44,7 +44,7 @@ func main() {
 
 	go StartWorkers()
 
-	slog.Info("Logged in as " + dg.State.User.Username)
+	slog.Info("logged in as " + dg.State.User.Username)
 	sc := make(chan os.Signal, 1)
 	signal.Notify(sc, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
 	<-sc
