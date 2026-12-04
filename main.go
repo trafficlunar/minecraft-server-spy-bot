@@ -46,6 +46,7 @@ func main() {
 
 	go StartWorkers()
 
+	dg.UpdateCustomStatus("Watching Minecraft packets")
 	slog.Info("logged in as " + dg.State.User.Username)
 	sc := make(chan os.Signal, 1)
 	signal.Notify(sc, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
