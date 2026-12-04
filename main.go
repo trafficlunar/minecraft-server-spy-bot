@@ -2,6 +2,7 @@ package main
 
 import (
 	"log/slog"
+	"minecraft-server-spy-bot/commands"
 	"os"
 	"os/signal"
 	"syscall"
@@ -17,7 +18,7 @@ func main() {
 
 	err := godotenv.Load()
 	if err != nil {
-		slog.Warn("No .env file was found; using environment variables", slog.Any("error", err))
+		slog.Warn("No .env file was found", slog.Any("err", err))
 	}
 
 	dg, err := discordgo.New("Bot " + os.Getenv("TOKEN"))
@@ -26,12 +27,17 @@ func main() {
 		return
 	}
 
-	dg.AddHandler(messageCreate)
-	dg.Identify.Intents = discordgo.IntentsGuildMessages
+	dg.AddHandler(commands.Handle)
 
-	err = dg.Open()
-	if err != nil {
+	if err := dg.Open(); err != nil {
 		slog.Error("error opening Discord connection", slog.Any("err", err))
+		return
+	}
+	defer dg.Close()
+
+	_, err = dg.ApplicationCommandBulkOverwrite(dg.State.User.ID, os.Getenv("GUILD_ID"), commands.Definitions())
+	if err != nil {
+		slog.Error("error registering commands", slog.Any("err", err))
 		return
 	}
 
@@ -39,24 +45,4 @@ func main() {
 	sc := make(chan os.Signal, 1)
 	signal.Notify(sc, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
 	<-sc
-
-	dg.Close()
-}
-
-func messageCreate(s *discordgo.Session, m *discordgo.MessageCreate) {
-
-	// Ignore all messages created by the bot itself
-	// This isn't required in this specific example but it's a good practice.
-	if m.Author.ID == s.State.User.ID {
-		return
-	}
-	// If the message is "ping" reply with "Pong!"
-	if m.Content == "ping" {
-		s.ChannelMessageSend(m.ChannelID, "Pong!")
-	}
-
-	// If the message is "pong" reply with "Ping!"
-	if m.Content == "pong" {
-		s.ChannelMessageSend(m.ChannelID, "Ping!")
-	}
 }
