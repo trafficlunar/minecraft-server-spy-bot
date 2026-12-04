@@ -3,6 +3,7 @@ package main
 import (
 	"log/slog"
 	"minecraft-server-spy-bot/commands"
+	"minecraft-server-spy-bot/messages"
 	"os"
 	"os/signal"
 	"syscall"
@@ -28,6 +29,7 @@ func main() {
 	}
 
 	dg.AddHandler(commands.Handle)
+	messages.Session = dg
 
 	if err := dg.Open(); err != nil {
 		slog.Error("error opening Discord connection", slog.Any("err", err))

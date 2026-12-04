@@ -5,15 +5,10 @@ import (
 	"strings"
 	"time"
 
+	"minecraft-server-spy-bot/messages"
 	"minecraft-server-spy-bot/servers"
 
 	"github.com/bwmarrin/discordgo"
-)
-
-const (
-	colorOK    = 0xa6d189 // green
-	colorDown  = 0xe78284 // red
-	colorEmpty = 0x838ba7 // gray
 )
 
 func init() {
@@ -40,7 +35,7 @@ func buildServerListEmbed() *discordgo.MessageEmbed {
 	}
 
 	if len(servers.TrackedServers) == 0 {
-		embed.Color = colorEmpty
+		embed.Color = messages.ColorGray
 		embed.Description = "*No servers are being tracked right now*"
 		return embed
 	}
@@ -64,9 +59,9 @@ func buildServerListEmbed() *discordgo.MessageEmbed {
 
 	embed.Description = sb.String()
 	if downCount > 0 {
-		embed.Color = colorDown
+		embed.Color = messages.ColorRed
 	} else {
-		embed.Color = colorOK
+		embed.Color = messages.ColorGreen
 	}
 	total := len(servers.TrackedServers)
 	embed.Footer = &discordgo.MessageEmbedFooter{

@@ -16,13 +16,19 @@ type ServerResponse struct {
 	} `json:"version"`
 
 	Players struct {
-		Max    int `json:"max"`
-		Online int `json:"online"`
-		Sample []struct {
-			Name string `json:"name"`
-			Id   string `json:"id"`
-		} `json:"sample"`
+		Max    int                    `json:"max"`
+		Online int                    `json:"online"`
+		Sample []PlayerServerResponse `json:"sample"`
 	} `json:"players"`
+
+	Description struct {
+		Text string `json:"text"`
+	} `json:"description"`
+}
+
+type PlayerServerResponse struct {
+	Name string `json:"name"`
+	ID   string `json:"id"`
 }
 
 func writeVarInt(buf []byte, v int32) []byte {

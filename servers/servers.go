@@ -12,6 +12,7 @@ import (
 type Server struct {
 	IP      string
 	Port    uint16
+	Address string // Basically, IP + port
 	Channel *discordgo.Channel
 	WasDown bool
 	Cached  mc.ServerResponse
@@ -42,6 +43,10 @@ func Add(address string, channel *discordgo.Channel) string {
 	if ip == "" {
 		return "❌ Specify a valid address!"
 	}
+	// Shorten address
+	if port == 25565 {
+		address = ip
+	}
 
 	// Check if IP + port is already tracked
 	for _, s := range TrackedServers {
@@ -53,6 +58,7 @@ func Add(address string, channel *discordgo.Channel) string {
 	TrackedServers = append(TrackedServers, &Server{
 		IP:      ip,
 		Port:    uint16(port),
+		Address: address,
 		Channel: channel,
 		WasDown: false,
 	})
