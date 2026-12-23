@@ -91,15 +91,16 @@ func StartWorkers() {
 }
 
 func pollServer(s *servers.Server) (*mc.ServerResponse, error) {
-	port := strconv.FormatUint(uint64(s.Port), 10)
-	conn, err := net.DialTimeout("tcp", s.IP+":"+port, 15*time.Second)
+	host, resolvedPort := mc.ResolveSRV(s.IP, s.Port)
+	port := strconv.FormatUint(uint64(resolvedPort), 10)
+	conn, err := net.DialTimeout("tcp", net.JoinHostPort(host, port), 15*time.Second)
 	if err != nil {
 		return nil, err
 	}
 	defer conn.Close()
 	conn.SetDeadline(time.Now().Add(5 * time.Second))
 
-	if _, err := conn.Write(mc.HandshakePacket(s.IP, s.Port)); err != nil {
+	if _, err := conn.Write(mc.HandshakePacket(s.IP, resolvedPort)); err != nil {
 		return nil, err
 	}
 	if _, err := conn.Write(mc.StatusRequestPacket()); err != nil {

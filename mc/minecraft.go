@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
+	"strings"
 )
 
 type ServerResponse struct {
@@ -60,6 +62,26 @@ func writeString(buf []byte, s string) []byte {
 	buf = writeVarInt(buf, int32(len(s)))
 	buf = append(buf, s...)
 	return buf
+}
+
+// ResolveSRV uses SRV lookup for servers that change the port dynamically (e.g. Aternos)
+func ResolveSRV(host string, port uint16) (string, uint16) {
+	if port != 25565 {
+		return host, port
+	}
+
+	_, records, err := net.LookupSRV("minecraft", "tcp", host)
+	if err != nil || len(records) == 0 {
+		return host, port
+	}
+
+	record := records[0]
+	target := strings.TrimSuffix(record.Target, ".")
+	if target == "" {
+		return host, port
+	}
+
+	return target, uint16(record.Port)
 }
 
 func HandshakePacket(ip string, port uint16) []byte {
