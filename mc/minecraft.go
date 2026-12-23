@@ -23,9 +23,38 @@ type ServerResponse struct {
 		Sample []PlayerServerResponse `json:"sample"`
 	} `json:"players"`
 
-	Description struct {
-		Text string `json:"text"`
-	} `json:"description"`
+	Description Description `json:"description"`
+}
+
+type Description struct {
+	Text string `json:"text"`
+}
+
+func (d *Description) UnmarshalJSON(data []byte) error {
+	var raw any
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	d.Text = flattenComponent(raw)
+	return nil
+}
+
+func flattenComponent(v any) string {
+	switch v := v.(type) {
+	case string:
+		return v
+	case []any:
+		var sb strings.Builder
+		for _, item := range v {
+			sb.WriteString(flattenComponent(item))
+		}
+		return sb.String()
+	case map[string]any:
+		text, _ := v["text"].(string)
+		return text + flattenComponent(v["extra"])
+	default:
+		return ""
+	}
 }
 
 type PlayerServerResponse struct {
